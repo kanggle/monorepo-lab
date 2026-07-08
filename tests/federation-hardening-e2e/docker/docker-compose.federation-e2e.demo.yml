@@ -104,6 +104,7 @@ services:
       # production defaults procurement-service / inventory-visibility-service).
       PROCUREMENT_SERVICE_URI: http://scm-procurement-service:8080
       INVENTORY_VISIBILITY_SERVICE_URI: http://scm-inventory-visibility-service:8080
+      DEMAND_PLANNING_SERVICE_URI: http://scm-demand-planning-service:8080
       REDIS_HOST: redis
       REDIS_PORT: "6379"
       REDIS_PASSWORD: ""
