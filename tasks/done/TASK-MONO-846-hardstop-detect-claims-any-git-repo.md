@@ -8,7 +8,7 @@ TASK-MONO-846
 
 # Status
 
-in-progress
+done
 
 # Owner
 
@@ -108,3 +108,17 @@ monorepo
 - **AC-1 · AC-2 · AC-3(로컬)**: `run-all.ps1` **rc=0**, `All fixtures PASS`, `PASS:` 82줄 — 새 줄 `HARDSTOP-01 negative (git repo without monorepo markers is outside jurisdiction)` · `HARDSTOP-01 positive (same tree + tasks/INDEX.md marker is the monorepo again)` 포함. CI 잡 결과는 PR 에서.
 - **AC-4 bite**: `.git` 분기를 옛 한 줄로 되돌림 → 주입 확인 `L51: if (Test-Path (Join-Path $dir ".git") -PathType Container) { return $dir }  # BITE-REVERT` → `hardstop-01-no-project-md.ps1` **rc=1** `Expected hook to allow (silent), but got block: [VIOLATION] HARDSTOP-01 … projects/some-project/memory/note.md`. 백업에서 복원(해시 일치 True · 주입 표지 잔존 False) 뒤 같은 픽스처와 `hardstop-body-canonical-sync.ps1` 재실행 rc=0 / rc=0. (복원은 `git checkout` 이 아니라 백업 복사 — 커밋 전 작업분 보호.)
 - **AC-5 실제 재현**: 실제 막혔던 파일(`~/.claude/projects/<모노레포 세션 폴더>/memory/project_session_handoff_….md`)에 대한 같은 `Edit` 입력을 두 훅에 직접 넣음 — `main` 의 옛 훅 = `{"decision":"block","reason":"[VIOLATION] HARDSTOP-01 …`, 이 브랜치의 훅 = 출력 없음(Allowed). 세션이 실제로 쓰는 훅은 메인 체크아웃 쪽이라, 머지 뒤 같은 편집이 Edit 도구로 통과하는지 close chore 에서 한 번 더 본다.
+
+# Closure Evidence
+
+4-dim (2026-11-29 UTC):
+- (a) `gh pr view 4722` → `MERGED` 2026-11-29T15:12:21Z, squash `1f043aef9`.
+- (b) `origin/main` tip = `1f043aef9`.
+- (c) 머지 전 `statusCheckRollup`(head `5646917c9`) — `SUCCESS=7` · `SKIPPED=68` · 실패 0. 필수 4개(`changes` · `INDEX queue drift …` · `Task ID collision …` · `Walkthrough limitation ledger drift …`) SUCCESS, `Hook fixtures (Windows PowerShell — the shell the hooks actually run in)` SUCCESS.
+- (d) AC 를 동사대로:
+  - AC-0 ✅ 재집계 — § Implementation Evidence(기안과 같음).
+  - AC-1 ✅ 음성 케이스 PASS(로컬 + CI `Hook fixtures`).
+  - AC-2 ✅ 같은 트리 + `tasks/INDEX.md` → HARDSTOP-01 block PASS.
+  - AC-3 ✅ 로컬 `run-all.ps1` rc=0 **과** CI `Hook fixtures` SUCCESS — 둘 다.
+  - AC-4 ✅ bite 기록(주입 줄 grep · rc=1 · 복원 해시 일치).
+  - AC-5 ✅ 머지 뒤 메인 체크아웃 훅(`Test-MonorepoRoot` 3회 등장 확인)으로, 이전에 HARDSTOP-01 로 두 번 막혔던 바로 그 파일(모노레포 밖 저장소의 `projects/<세션 폴더>/memory/project_session_handoff_….md`)을 세션의 `Edit` 도구로 편집 → **통과**.
