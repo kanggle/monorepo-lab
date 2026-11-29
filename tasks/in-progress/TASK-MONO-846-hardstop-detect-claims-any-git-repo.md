@@ -8,7 +8,7 @@ TASK-MONO-846
 
 # Status
 
-ready
+in-progress
 
 # Owner
 
@@ -100,4 +100,11 @@ monorepo
 
 # Implementation Evidence
 
-(구현 시 채움)
+(2026-11-29 UTC, Windows PowerShell 5.1)
+
+- **AC-0 재집계** (`origin/main` = `5ee82e9aa`): 원인 줄 `hardstop-detect.ps1:38` · 표지 분기 `:39-43` · fail-open 주석 `:96-99` · `^projects/` `:250` — 기안과 같음. `Get-RepoRoot` 정의·호출은 이 파일 하나(`.claude/hooks/*.ps1` grep: 정의 `:33` · 호출 `:95`). `.git` 폴더에 기대는 픽스처 = 2개(`hardstop-01-no-project-md.ps1:9` · `hardstop-body-canonical-sync.ps1:20`) — 같음.
+- **수정**: 표지 술어를 `Test-MonorepoRoot`(`CLAUDE.md` + `tasks/INDEX.md`) 하나로 빼고 `Get-RepoRoot` 의 두 분기가 함께 쓴다. `.git` 폴더 + 표지 없음 → `$null`(더 위로 걷지 않음).
+- **픽스처**: 위 2개 임시 트리에 표지 두 파일 추가. `hardstop-01-no-project-md.ps1` 에 케이스 2개 — ① `.git/` + `CLAUDE.md` + `projects/some-project/memory/note.md`(표지 `tasks/INDEX.md` 없음) → Allowed ② 같은 트리 + `tasks/INDEX.md` → HARDSTOP-01 block. 새 픽스처 파일은 만들지 않았다(`run-all.ps1` 목록 불변).
+- **AC-1 · AC-2 · AC-3(로컬)**: `run-all.ps1` **rc=0**, `All fixtures PASS`, `PASS:` 82줄 — 새 줄 `HARDSTOP-01 negative (git repo without monorepo markers is outside jurisdiction)` · `HARDSTOP-01 positive (same tree + tasks/INDEX.md marker is the monorepo again)` 포함. CI 잡 결과는 PR 에서.
+- **AC-4 bite**: `.git` 분기를 옛 한 줄로 되돌림 → 주입 확인 `L51: if (Test-Path (Join-Path $dir ".git") -PathType Container) { return $dir }  # BITE-REVERT` → `hardstop-01-no-project-md.ps1` **rc=1** `Expected hook to allow (silent), but got block: [VIOLATION] HARDSTOP-01 … projects/some-project/memory/note.md`. 백업에서 복원(해시 일치 True · 주입 표지 잔존 False) 뒤 같은 픽스처와 `hardstop-body-canonical-sync.ps1` 재실행 rc=0 / rc=0. (복원은 `git checkout` 이 아니라 백업 복사 — 커밋 전 작업분 보호.)
+- **AC-5 실제 재현**: 실제 막혔던 파일(`~/.claude/projects/<모노레포 세션 폴더>/memory/project_session_handoff_….md`)에 대한 같은 `Edit` 입력을 두 훅에 직접 넣음 — `main` 의 옛 훅 = `{"decision":"block","reason":"[VIOLATION] HARDSTOP-01 …`, 이 브랜치의 훅 = 출력 없음(Allowed). 세션이 실제로 쓰는 훅은 메인 체크아웃 쪽이라, 머지 뒤 같은 편집이 Edit 도구로 통과하는지 close chore 에서 한 번 더 본다.

@@ -30,18 +30,30 @@ function Write-Block {
     exit 0
 }
 
+# A monorepo root carries both CLAUDE.md and tasks/INDEX.md. One predicate, used by
+# both branches of Get-RepoRoot — two copies would drift (TASK-MONO-846).
+function Test-MonorepoRoot {
+    param([string]$Dir)
+    return ((Test-Path (Join-Path $Dir "CLAUDE.md") -PathType Leaf -ErrorAction SilentlyContinue) -and
+            (Test-Path (Join-Path $Dir "tasks/INDEX.md") -PathType Leaf -ErrorAction SilentlyContinue))
+}
+
 function Get-RepoRoot {
     param([string]$StartPath)
     if (-not $StartPath) { return $null }
     $dir = if (Test-Path $StartPath -PathType Container) { $StartPath } else { Split-Path -Parent $StartPath }
     while ($dir -and (Test-Path $dir)) {
-        if (Test-Path (Join-Path $dir ".git") -PathType Container) { return $dir }
-        if (Test-Path (Join-Path $dir "CLAUDE.md") -PathType Leaf -ErrorAction SilentlyContinue) {
-            # Heuristic: a sibling CLAUDE.md at a level that also has tasks/INDEX.md is the monorepo root
-            if (Test-Path (Join-Path $dir "tasks/INDEX.md") -PathType Leaf -ErrorAction SilentlyContinue) {
-                return $dir
-            }
+        # TASK-MONO-846: a `.git` directory alone used to be accepted as the root, so ANY git
+        # repo was "the monorepo" — a non-monorepo repo with a projects/<x>/ folder (measured:
+        # an agent-memory repo) had every edit blocked as HARDSTOP-01. A git repo without the
+        # monorepo markers is outside this hook's jurisdiction: stop here and fail open, and do
+        # not keep walking up into an enclosing monorepo (a clone inside it is not its content).
+        if (Test-Path (Join-Path $dir ".git") -PathType Container) {
+            if (Test-MonorepoRoot -Dir $dir) { return $dir }
+            return $null
         }
+        # Worktrees have a `.git` FILE, not a directory, and resolve through this branch.
+        if (Test-MonorepoRoot -Dir $dir) { return $dir }
         $parent = Split-Path -Parent $dir
         if ($parent -eq $dir) { break }
         $dir = $parent
