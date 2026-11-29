@@ -18,6 +18,10 @@ $repoRoot = Resolve-Path (Join-Path $PSScriptRoot '..\..\..') | Select-Object -E
 $h01Root = Join-Path $env:TEMP ("hardstop-body-01-" + [Guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -Path (Join-Path $h01Root "projects\orphan-body\apps") -ItemType Directory -Force | Out-Null
 New-Item -Path (Join-Path $h01Root ".git") -ItemType Directory -Force | Out-Null
+# TASK-MONO-846: a bare .git no longer makes a monorepo root — add the two markers.
+New-Item -Path (Join-Path $h01Root "tasks") -ItemType Directory -Force | Out-Null
+Set-Content -Path (Join-Path $h01Root "CLAUDE.md") -Value "fixture" -Encoding UTF8
+Set-Content -Path (Join-Path $h01Root "tasks\INDEX.md") -Value "fixture" -Encoding UTF8
 try {
     $h01File = Join-Path $h01Root "projects\orphan-body\apps\foo.md"
     $h01Out = Invoke-Hook -HookName 'hardstop-detect.ps1' -Payload @{
