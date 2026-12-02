@@ -8,7 +8,7 @@ TASK-MONO-844
 
 # Status
 
-in-progress
+done
 
 # Owner
 
@@ -144,3 +144,14 @@ monorepo
 - 미러 질문(소유자) — **하지 않음**: 429 가 0 이다.
 - 축출 후속 티켓 — **기안하지 않음**: (c) 가 0 이다.
 - 🔴 Failure Scenarios 대조: 이 창의 하루 런 수는 기준 창의 약 1/18(≈4 vs ≈75)이라 **429 0 만으로는** «우리가 고쳤다» 와 «요청이 적었다» 를 못 가른다. 가르는 것은 (b) 다 — 평소 레인이 의존성을 다시 받지 않는다(0/50, 접두어 복원 63/63 이 자기 레인). 레인당 다운로드가 «런마다» 에서 «의존성이 바뀔 때만» 으로 줄었다는 것은 런 수와 무관하게 성립한다. 런이 폭증하는 주에 429 가 다시 보이면, 그때의 (b) 를 같은 술어로 다시 재면 원인 쪽을 가를 수 있다.
+
+# Closure Evidence
+
+4-dim (2026-12-02 UTC):
+- (a) `gh pr view 4724` → `MERGED` 2026-12-02T16:26:39Z, squash `a2128450c`.
+- (b) `origin/main` tip = `a2128450c`.
+- (c) 머지 전 `statusCheckRollup` — `SUCCESS=6` · `SKIPPED=69` · 실패 0. 필수 넷(`changes` · `INDEX queue drift …` · `Task ID collision …` · `Walkthrough limitation ledger drift …`) 모두 SUCCESS(tasks/ 를 건드린 PR 이라 넷 다 실제로 돌았다).
+- (d) AC 를 동사대로:
+  - AC-0 ✅ 날짜(UTC)와 설정 존속을 «확인해 기록» — § AC-0.
+  - AC-1 ✅ (a)(b)(c) 를 숫자 · 런 범위 · 명령과 함께 적음, (b) 단위 = 843 과 같은 레인 수 — § AC-1.
+  - AC-2 ✅ 분기 «실행» = 닫음(미러 질문 없음 · 축출 후속 티켓 없음, 이유 = (a) 0 · (c) 0) — § AC-2.
